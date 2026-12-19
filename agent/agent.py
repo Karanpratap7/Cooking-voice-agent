@@ -104,7 +104,7 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
         stt=deepgram.STT(),
         llm=openai.LLM(
-            model="meta-llama/llama-3.2-3b-instruct:free",
+            model="nvidia/nemotron-3.5-lightning:free",
             api_key=openrouter_key,
             base_url="https://openrouter.ai/api/v1",
         ),
