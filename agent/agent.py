@@ -1,14 +1,18 @@
 import os
 import json
+import sys
 from livekit.agents import AutoSubscribe, JobContext, WorkerOptions, cli, llm
 from livekit.agents.voice_assistant import VoiceAssistant
 from livekit.plugins import openai, silero, deepgram
+from livekit import rtc
 from dotenv import load_dotenv
 
 load_dotenv()
 
 with open("recipes.json") as f:
     RECIPES = json.load(f)
+
+ROOM_NAME = "cooking-session"
 
 
 class CookingAssistant(llm.FunctionContext):
@@ -91,14 +95,19 @@ class CookingAssistant(llm.FunctionContext):
 
 async def entrypoint(ctx: JobContext):
     print(f"[ENTRYPOINT] Job received for room: {ctx.room.name}")
-    await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
-    print(f"[ENTRYPOINT] Connected to room")
+    # Connect to the specific room name used by frontend
+    await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY, room=ROOM_NAME)
+    print(f"[ENTRYPOINT] Connected to room: {ROOM_NAME}")
 
     assistant = CookingAssistant()
 
     openrouter_key = os.getenv("OPENROUTER_API_KEY")
     if not openrouter_key:
         raise ValueError("OPENROUTER_API_KEY not set")
+
+    deepgram_key = os.getenv("DEEPGRAM_API_KEY")
+    if not deepgram_key:
+        raise ValueError("DEEPGRAM_API_KEY not set")
 
     voice_assistant = VoiceAssistant(
         vad=silero.VAD.load(),
@@ -108,12 +117,7 @@ async def entrypoint(ctx: JobContext):
             api_key=openrouter_key,
             base_url="https://openrouter.ai/api/v1",
         ),
-        tts=openai.TTS(
-            voice="alloy",
-            api_key=openrouter_key,
-            base_url="https://openrouter.ai/api/v1",
-            model="tts-1",
-        ),
+        tts=deepgram.TTS(),  # Use Deepgram TTS instead of OpenRouter
         fnc_ctx=assistant,
         chat_ctx=llm.ChatContext().append(
             role="system",
@@ -143,4 +147,9 @@ Style: Warm, concise, one thing at a time. No markdown. Say 'Step 1:' not 'First
 
 
 if __name__ == "__main__":
+    # cli.run_app() requires a subcommand (dev/start).
+    # Dockerfile uses: python agent.py start
+    # Handle missing subcommand gracefully
+    if len(sys.argv) < 2:
+        sys.argv.append("start")
     cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint))

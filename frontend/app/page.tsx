@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Room, RoomEvent, Track, TrackEvent, RemoteAudioTrack } from "livekit-client";
+import { Room, RoomEvent, Track, TrackEvent, RemoteAudioTrack, ParticipantKind } from "livekit-client";
 import styles from "./page.module.css";
 
 const LIVEKIT_URL = process.env.NEXT_PUBLIC_LIVEKIT_URL || "";
@@ -15,6 +15,8 @@ export default function Home() {
   const roomRef = useRef<Room | null>(null);
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
   const animationRef = useRef<HTMLDivElement>(null);
+
+  const isAgent = (kind: ParticipantKind) => kind === ParticipantKind.Agent;
 
   const connect = async () => {
     if (!LIVEKIT_URL) {
@@ -46,19 +48,19 @@ export default function Home() {
       room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
         if (track.kind === Track.Kind.Audio) {
           console.log("Audio track subscribed from:", participant.identity, participant.kind);
-          setAgentSpeaking(true);
+          const agent = isAgent(participant.kind);
+          if (agent) setAgentSpeaking(true);
 
           // Attach agent's audio to audio element so we can hear it
-          // Agent participants typically have "agent" in their identity
-          if (participant.identity.includes("agent")) {
+          if (agent) {
             const remoteTrack = track as RemoteAudioTrack;
             remoteTrack.attach(audioEl);
             console.log("Attached agent audio to element");
           }
 
-          track.on(TrackEvent.Muted, () => setAgentSpeaking(false));
-          track.on(TrackEvent.Unmuted, () => setAgentSpeaking(true));
-          track.on(TrackEvent.Ended, () => setAgentSpeaking(false));
+          track.on(TrackEvent.Muted, () => agent && setAgentSpeaking(false));
+          track.on(TrackEvent.Unmuted, () => agent && setAgentSpeaking(true));
+          track.on(TrackEvent.Ended, () => agent && setAgentSpeaking(false));
         }
       });
 
