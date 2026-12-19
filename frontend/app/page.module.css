@@ -1,0 +1,117 @@
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+  padding: 2rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111;
+  margin: 0 0 0.5rem;
+}
+
+.subtitle {
+  color: #666;
+  margin: 0 0 2rem;
+  font-size: 1rem;
+}
+
+.button {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.button:not(.secondary) {
+  background: #111;
+  color: white;
+}
+
+.button:not(.secondary):hover:not(:disabled) {
+  background: #333;
+}
+
+.button:not(.secondary):disabled {
+  background: #ccc;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.button.secondary {
+  background: #f5f5f5;
+  color: #333;
+  border: 1px solid #e0e0e0;
+}
+
+.button.secondary:hover {
+  background: #eee;
+}
+
+.status {
+  margin: 1rem 0;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.status.connected {
+  color: #0a7f0a;
+  font-weight: 600;
+}
+
+.recipes {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  text-align: left;
+}
+
+.recipes li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f0f0f0;
+  color: #333;
+}
+
+.recipes li:last-child {
+  border-bottom: none;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: #888;
+  margin: 1rem 0 0;
+  font-style: italic;
+}
+
+.error {
+  color: #c00;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f0f0f0;
+  color: #999;
+  font-size: 0.8rem;
+}

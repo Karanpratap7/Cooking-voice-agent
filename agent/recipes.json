@@ -1,0 +1,262 @@
+{
+  "chicken-tikka-masala": {
+    "id": "chicken-tikka-masala",
+    "title": "Chicken Tikka Masala",
+    "serves": 4,
+    "prep_minutes": 20,
+    "cook_minutes": 30,
+    "ingredients": [
+      "500g chicken thigh, cubed",
+      "200g plain yogurt",
+      "200ml tomato puree",
+      "100ml heavy cream (or coconut milk)",
+      "2 tbsp ginger-garlic paste",
+      "1 tbsp garam masala",
+      "1 tsp turmeric",
+      "1 tsp cumin",
+      "1 tsp coriander powder",
+      "1 tsp chili powder",
+      "1 tbsp lemon juice",
+      "Salt to taste",
+      "2 tbsp oil or butter",
+      "1 large onion, diced",
+      "Fresh cilantro for garnish"
+    ],
+    "steps": [
+      {
+        "instruction": "Cube chicken. Mix with yogurt, half the spices, lemon juice, salt. Marinate 15 minutes.",
+        "confirmation_cue": "marinated",
+        "while_wait": "Dice the onion. Mince extra garlic if you like."
+      },
+      {
+        "instruction": "Heat oil or butter in large pan. Add onion, cook 5 minutes until golden.",
+        "confirmation_cue": "golden",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add ginger-garlic paste, remaining spices. Cook 1 minute until fragrant.",
+        "confirmation_cue": "fragrant",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add tomato puree. Simmer 10 minutes until oil separates.",
+        "confirmation_cue": "separated",
+        "while_wait": "While it simmers, you can cook rice on the side."
+      },
+      {
+        "instruction": "Add marinated chicken with all juices. Cook 8 to 10 minutes until chicken done.",
+        "confirmation_cue": "cooked",
+        "while_wait": null
+      },
+      {
+        "instruction": "Stir in cream. Simmer 2 minutes. Garnish with cilantro.",
+        "confirmation_cue": "done",
+        "while_wait": null
+      }
+    ]
+  },
+  "chicken-stir-fry": {
+    "id": "chicken-stir-fry",
+    "title": "Chicken Stir-Fry",
+    "serves": 2,
+    "prep_minutes": 15,
+    "cook_minutes": 15,
+    "ingredients": [
+      "300g chicken breast, sliced thin",
+      "2 tbsp soy sauce",
+      "1 tbsp cornstarch",
+      "2 tbsp oil",
+      "2 cloves garlic, minced",
+      "1 inch ginger, grated",
+      "1 bell pepper, sliced",
+      "1 cup broccoli florets",
+      "1 carrot, julienned",
+      "2 tbsp oyster sauce",
+      "1 tsp sesame oil",
+      "Cooked rice to serve"
+    ],
+    "steps": [
+      {
+        "instruction": "Toss chicken with soy sauce and cornstarch. Set aside.",
+        "confirmation_cue": "coated",
+        "while_wait": "Slice pepper, break broccoli, julienne carrot. Mince garlic, grate ginger."
+      },
+      {
+        "instruction": "Heat 1 tbsp oil in wok or large pan over high heat. Add chicken, spread out. Don't touch 2 minutes for sear.",
+        "confirmation_cue": "seared",
+        "while_wait": null
+      },
+      {
+        "instruction": "Flip chicken, cook 2 more minutes. Remove to plate.",
+        "confirmation_cue": "removed",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add remaining oil, then garlic, ginger. Stir 30 seconds.",
+        "confirmation_cue": "fragrant",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add vegetables. Stir-fry 3 to 4 minutes until tender-crisp.",
+        "confirmation_cue": "tender-crisp",
+        "while_wait": null
+      },
+      {
+        "instruction": "Return chicken to pan. Add oyster sauce, sesame oil. Toss 1 minute. Serve over rice.",
+        "confirmation_cue": "plated",
+        "while_wait": null
+      }
+    ]
+  },
+  "spaghetti-carbonara": {
+    "id": "spaghetti-carbonara",
+    "title": "Spaghetti Carbonara",
+    "serves": 2,
+    "prep_minutes": 10,
+    "cook_minutes": 15,
+    "ingredients": [
+      "200g spaghetti",
+      "100g pancetta or guanciale, diced",
+      "3 large egg yolks",
+      "1 whole egg",
+      "50g Pecorino Romano, finely grated",
+      "50g Parmesan, finely grated",
+      "Freshly cracked black pepper",
+      "Salt for pasta water"
+    ],
+    "steps": [
+      {
+        "instruction": "Bring large pot of salted water to boil. Cook spaghetti 1 minute less than package.",
+        "confirmation_cue": "boiling",
+        "while_wait": "Dice pancetta. Mix egg yolks, whole egg, both cheeses, generous black pepper in bowl."
+      },
+      {
+        "instruction": "While pasta cooks, render pancetta in cold pan over medium heat until crisp. Remove from heat.",
+        "confirmation_cue": "crisp",
+        "while_wait": null
+      },
+      {
+        "instruction": "Scoop 1 cup pasta water. Drain pasta. Add pasta to pancetta pan. Toss.",
+        "confirmation_cue": "tossed",
+        "while_wait": null
+      },
+      {
+        "instruction": "Let pan cool 30 seconds. Pour egg-cheese mixture over pasta. Toss vigorously, adding pasta water until creamy.",
+        "confirmation_cue": "creamy",
+        "while_wait": "Work fast — residual heat cooks eggs without scrambling."
+      },
+      {
+        "instruction": "Plate immediately. More cheese, more pepper. Eat now.",
+        "confirmation_cue": "plated",
+        "while_wait": null
+      }
+    ]
+  },
+  "dal-tadka": {
+    "id": "dal-tadka",
+    "title": "Dal Tadka",
+    "serves": 4,
+    "prep_minutes": 10,
+    "cook_minutes": 25,
+    "ingredients": [
+      "1 cup toor dal (split pigeon peas)",
+      "3 cups water",
+      "1 tsp turmeric",
+      "Salt to taste",
+      "2 tbsp ghee or oil",
+      "1 tsp cumin seeds",
+      "1 tsp mustard seeds",
+      "1 dried red chili",
+      "1 onion, finely chopped",
+      "2 tomatoes, chopped",
+      "1 tbsp ginger-garlic paste",
+      "1 tsp red chili powder",
+      "1 tsp coriander powder",
+      "Fresh cilantro, chopped",
+      "Lemon wedge to serve"
+    ],
+    "steps": [
+      {
+        "instruction": "Rinse dal until water runs clear. Pressure cook with 3 cups water, turmeric, salt — 3 whistles or 20 min pot.",
+        "confirmation_cue": "cooked",
+        "while_wait": "Chop onion, tomatoes. Mince ginger-garlic if not using paste."
+      },
+      {
+        "instruction": "Mash dal lightly with spoon. Simmer on low. Adjust salt, add water if too thick.",
+        "confirmation_cue": "simmering",
+        "while_wait": null
+      },
+      {
+        "instruction": "Heat ghee in small pan. Add cumin, mustard, dried chili. Let splutter 10 seconds.",
+        "confirmation_cue": "spluttered",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add onion. Cook until golden brown, 5 to 6 minutes.",
+        "confirmation_cue": "golden",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add ginger-garlic paste, tomatoes. Cook until mushy. Add chili powder, coriander. Cook 1 minute.",
+        "confirmation_cue": "mushy",
+        "while_wait": null
+      },
+      {
+        "instruction": "Pour entire tadka into dal. Stir. Simmer 2 minutes. Garnish cilantro. Squeeze lemon.",
+        "confirmation_cue": "done",
+        "while_wait": null
+      }
+    ]
+  },
+  "vegetable-fried-rice": {
+    "id": "vegetable-fried-rice",
+    "title": "Vegetable Fried Rice",
+    "serves": 3,
+    "prep_minutes": 15,
+    "cook_minutes": 15,
+    "ingredients": [
+      "3 cups day-old cooked rice, cold",
+      "2 eggs, beaten",
+      "2 tbsp oil",
+      "1 cup mixed vegetables (carrot, peas, corn)",
+      "3 cloves garlic, minced",
+      "2 green onions, sliced (whites and greens separate)",
+      "3 tbsp soy sauce",
+      "1 tsp sesame oil",
+      "White pepper to taste",
+      "Salt if needed"
+    ],
+    "steps": [
+      {
+        "instruction": "Break up cold rice clumps with fingers. Set aside. Chop vegetables small.",
+        "confirmation_cue": "ready",
+        "while_wait": "Beat eggs with pinch of salt. Slice green onions."
+      },
+      {
+        "instruction": "Heat 1 tbsp oil in wok over high. Pour eggs, scramble quickly. Remove.",
+        "confirmation_cue": "scrambled",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add remaining oil. Add garlic, white parts of green onion. Stir 10 seconds.",
+        "confirmation_cue": "fragrant",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add vegetables. Stir-fry 2 minutes until cooked but crisp.",
+        "confirmation_cue": "crisp",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add rice. Toss and press against wok to fry, 2 minutes. Don't stir constantly.",
+        "confirmation_cue": "fried",
+        "while_wait": null
+      },
+      {
+        "instruction": "Add soy sauce, sesame oil, white pepper, scrambled eggs, green onion greens. Toss 30 seconds.",
+        "confirmation_cue": "mixed",
+        "while_wait": null
+      }
+    ]
+  }
+}

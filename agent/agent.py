@@ -1,0 +1,136 @@
+import os
+import json
+from livekit.agents import AutoSubscribe, JobContext, WorkerOptions, cli, llm
+from livekit.agents.voice_assistant import VoiceAssistant
+from livekit.plugins import openai, silero, deepgram
+from dotenv import load_dotenv
+
+load_dotenv()
+
+with open("recipes.json") as f:
+    RECIPES = json.load(f)
+
+
+class CookingAssistant:
+    def __init__(self):
+        self.recipes = RECIPES
+        self.state = "choosing"
+        self.current_recipe = None
+        self.step = 0
+
+    @llm.ai_callable()
+    async def list_recipes(self) -> str:
+        """User asks what recipes are available."""
+        names = [r["title"] for r in self.recipes.values()]
+        return f"I know: {', '.join(names)}. What are you in the mood for?"
+
+    @llm.ai_callable()
+    async def choose_recipe(self, recipe_name: str) -> str:
+        """User picks a recipe. Match fuzzy, show ingredients, ask confirmation."""
+        recipe = self._find_recipe(recipe_name)
+        if not recipe:
+            return f"Don't know '{recipe_name}'. Try: {', '.join(r['title'] for r in self.recipes.values())}"
+
+        self.current_recipe = recipe
+        self.state = "confirming_ingredients"
+        ing = "\n- ".join(recipe["ingredients"])
+        return f"{recipe['title']} — serves {recipe['serves']}, about {recipe['prep_minutes'] + recipe['cook_minutes']} minutes total.\n\nIngredients:\n- {ing}\n\nYou have all this? Say yes to start, or tell me what's missing."
+
+    @llm.ai_callable()
+    async def confirm_ingredients(self, user_response: str) -> str:
+        """User confirms or notes missing ingredients."""
+        if any(w in user_response.lower() for w in ["yes", "ready", "got it", "all good", "start", "yep", "ok"]):
+            self.state = "cooking"
+            self.step = 0
+            return self._current_step_prompt()
+        return f"No problem, adapt as you go. Say start when you want to begin."
+
+    @llm.ai_callable()
+    async def confirm_step(self, user_said: str) -> str:
+        """User says they completed the current step."""
+        if self.state != "cooking" or not self.current_recipe:
+            return "Pick a recipe first."
+        return self._handle_cooking_confirmation(user_said)
+
+    @llm.ai_callable()
+    async def repeat_step(self) -> str:
+        """User asks to repeat the current step."""
+        if self.state != "cooking" or not self.current_recipe:
+            return "No active recipe."
+        return self._current_step_prompt()
+
+    def _find_recipe(self, name: str):
+        name = name.lower().strip()
+        for r in self.recipes.values():
+            if name in r["title"].lower() or name in r["id"]:
+                return r
+        return None
+
+    def _current_step_prompt(self) -> str:
+        step = self.current_recipe["steps"][self.step]
+        msg = f"Step {self.step + 1}: {step['instruction']}"
+        if step["while_wait"]:
+            msg += f" While you wait: {step['while_wait']}"
+        msg += f" Say '{step['confirmation_cue']}' when you're there."
+        return msg
+
+    def _handle_cooking_confirmation(self, user_said: str) -> str:
+        step = self.current_recipe["steps"][self.step]
+        cue = step["confirmation_cue"].lower()
+        said = user_said.lower()
+        if any(w in said for w in [cue, "ready", "done", "ok", "yep", "next", "finished"]):
+            self.step += 1
+            if self.step >= len(self.current_recipe["steps"]):
+                self.state = "choosing"
+                self.current_recipe = None
+                return "All done. Eat while it's hot. Want to cook something else?"
+            return self._current_step_prompt()
+        return f"Not quite — wait for '{step['confirmation_cue']}', then say ready."
+
+
+async def entrypoint(ctx: JobContext):
+    await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
+
+    assistant = CookingAssistant()
+
+    openrouter_key = os.getenv("OPENROUTER_API_KEY")
+    if not openrouter_key:
+        raise ValueError("OPENROUTER_API_KEY not set")
+
+    voice_assistant = VoiceAssistant(
+        vad=silero.VAD.load(),
+        stt=deepgram.STT(),
+        llm=openai.LLM(
+            model="openrouter/auto",
+            api_key=openrouter_key,
+            base_url="https://openrouter.ai/api/v1",
+        ),
+        tts=openai.TTS(voice="alloy"),
+        fnc_ctx=assistant,
+        chat_ctx=llm.ChatContext().append(
+            role="system",
+            text=f"""You are a cooking coach. Help the user pick a recipe, confirm ingredients, then guide them step by step.
+
+Available recipes: {', '.join(r['title'] for r in RECIPES.values())}
+
+Flow:
+1. User says what they want to cook -> call choose_recipe
+2. You read ingredients -> user confirms -> call confirm_ingredients
+3. You give step 1 -> user completes -> call confirm_step
+4. Repeat until done
+
+Tools: choose_recipe, confirm_ingredients, confirm_step, repeat_step, list_recipes
+
+Style: Warm, concise, one thing at a time. No markdown. Say 'Step 1:' not 'First step is:'.""",
+        ),
+    )
+
+    voice_assistant.start(ctx.room)
+    await voice_assistant.say(
+        "Hey. What do you want to cook? I know chicken tikka masala, chicken stir-fry, spaghetti carbonara, dal tadka, vegetable fried rice.",
+        allow_interruptions=True,
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint))
