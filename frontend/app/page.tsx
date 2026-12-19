@@ -31,6 +31,12 @@ export default function Home() {
       const room = new Room({ adaptiveStream: true });
       roomRef.current = room;
 
+      room.on(RoomEvent.Connected, () => {
+        console.log("Room connected");
+        setConnected(true);
+        setConnecting(false);
+      });
+
       room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
         if (track.kind === Track.Kind.Audio && participant.kind !== "agent" as any) {
           // Agent started speaking
@@ -39,8 +45,6 @@ export default function Home() {
           track.on(TrackEvent.Unmuted, () => setAgentSpeaking(true));
           track.on(TrackEvent.Ended, () => setAgentSpeaking(false));
         }
-        setConnected(true);
-        setConnecting(false);
       });
 
       room.on(RoomEvent.TrackUnsubscribed, (track) => {
@@ -56,6 +60,13 @@ export default function Home() {
         setUserSpeaking(false);
       });
 
+      room.on(RoomEvent.ConnectionStateChanged, (state) => {
+        console.log("Connection state:", state);
+        if (state === "disconnected") {
+          setConnecting(false);
+        }
+      });
+
       // Listen for local microphone activity
       room.on(RoomEvent.LocalTrackPublished, (publication) => {
         if (publication.kind === Track.Kind.Audio) {
@@ -65,7 +76,7 @@ export default function Home() {
       });
 
       await room.connect(LIVEKIT_URL, data.token);
-      await room.localParticipant.enableCameraAndMicrophone();
+      await room.localParticipant.setMicrophoneEnabled(true);
     } catch (e) {
       setConnecting(false);
       setError(e instanceof Error ? e.message : "Connection failed");

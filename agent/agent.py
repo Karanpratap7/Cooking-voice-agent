@@ -90,7 +90,9 @@ class CookingAssistant(llm.FunctionContext):
 
 
 async def entrypoint(ctx: JobContext):
+    print(f"[ENTRYPOINT] Job received for room: {ctx.room.name}")
     await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
+    print(f"[ENTRYPOINT] Connected to room")
 
     assistant = CookingAssistant()
 
@@ -102,7 +104,7 @@ async def entrypoint(ctx: JobContext):
         vad=silero.VAD.load(),
         stt=deepgram.STT(),
         llm=openai.LLM(
-            model="openrouter/auto",
+            model="meta-llama/llama-3.2-3b-instruct:free",
             api_key=openrouter_key,
             base_url="https://openrouter.ai/api/v1",
         ),
@@ -132,10 +134,12 @@ Style: Warm, concise, one thing at a time. No markdown. Say 'Step 1:' not 'First
     )
 
     voice_assistant.start(ctx.room)
+    print("[ENTRYPOINT] Voice assistant started, saying greeting...")
     await voice_assistant.say(
-        "Hey. What do you want to cook? I know chicken tikka masala, chicken stir-fry, spaghetti carbonara, dal tadka, vegetable fried rice.",
+        "Hello! I'm your cooking assistant. What would you like to cook today? I know chicken tikka masala, chicken stir-fry, spaghetti carbonara, dal tadka, and vegetable fried rice.",
         allow_interruptions=True,
     )
+    print("[ENTRYPOINT] Greeting sent")
 
 
 if __name__ == "__main__":
