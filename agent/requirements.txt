@@ -1,5 +1,5 @@
-livekit-agents>=0.10,<0.11
-livekit-plugins-openai>=0.5,<0.6
-livekit-plugins-deepgram>=0.3,<0.4
-livekit-plugins-silero>=0.2,<0.3
+livekit-agents~=0.7.0
+livekit-plugins-openai~=0.3.0
+livekit-plugins-deepgram~=0.2.0
+livekit-plugins-silero~=0.1.0
 python-dotenv==1.0.1
