@@ -94,7 +94,6 @@ class CookingAssistant(llm.FunctionContext):
 
 async def entrypoint(ctx: JobContext):
     print(f"[ENTRYPOINT] Job received for room: {ctx.room.name}")
-    # Connect to the room the job was dispatched to (no room= param)
     await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
     print(f"[ENTRYPOINT] Connected to room: {ctx.room.name}")
 
@@ -116,7 +115,7 @@ async def entrypoint(ctx: JobContext):
             api_key=openrouter_key,
             base_url="https://openrouter.ai/api/v1",
         ),
-        tts=deepgram.TTS(),  # Use Deepgram TTS instead of OpenRouter
+        tts=deepgram.TTS(),
         fnc_ctx=assistant,
         chat_ctx=llm.ChatContext().append(
             role="system",
@@ -143,6 +142,32 @@ Style: Warm, concise, one thing at a time. No markdown. Say 'Step 1:' not 'First
         allow_interruptions=True,
     )
     print("[ENTRYPOINT] Greeting sent")
+
+    # Shutdown when the last human participant leaves
+    def has_human_participant() -> bool:
+        for p in ctx.room.remote_participants.values():
+            if p.kind != "agent":  # ParticipantKind.AGENT is string "agent"
+                return True
+        return False
+
+    @ctx.room.on("participant_disconnected")
+    def on_participant_disconnected(participant):
+        print(f"[ENTRYPOINT] Participant disconnected: {participant.identity}, kind: {participant.kind}")
+        # Give a moment for state to update, then check
+        import asyncio
+        asyncio.create_task(check_and_shutdown())
+
+    async def check_and_shutdown():
+        await asyncio.sleep(0.5)  # let room state settle
+        if not has_human_participant():
+            print("[ENTRYPOINT] No human participants left, shutting down agent")
+            await voice_assistant.aclose()
+            # Exit the job process
+            os._exit(0)
+
+    # Also handle initial case: if no human at start (shouldn't happen but safe)
+    if not has_human_participant():
+        print("[ENTRYPOINT] No human participant at start, will wait for one")
 
 
 if __name__ == "__main__":
