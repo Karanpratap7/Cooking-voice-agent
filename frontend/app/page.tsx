@@ -49,7 +49,8 @@ export default function Home() {
           setAgentSpeaking(true);
 
           // Attach agent's audio to audio element so we can hear it
-          if (participant.kind === "agent" || participant.identity.includes("agent")) {
+          // Agent participants typically have "agent" in their identity
+          if (participant.identity.includes("agent")) {
             const remoteTrack = track as RemoteAudioTrack;
             remoteTrack.attach(audioEl);
             console.log("Attached agent audio to element");
