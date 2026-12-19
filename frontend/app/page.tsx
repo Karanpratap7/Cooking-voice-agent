@@ -1,35 +1,64 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Room, RoomEvent } from "livekit-client";
 import styles from "./page.module.css";
 
 const LIVEKIT_URL = process.env.NEXT_PUBLIC_LIVEKIT_URL || "";
-const LIVEKIT_TOKEN = process.env.NEXT_PUBLIC_LIVEKIT_TOKEN || "";
 
 export default function Home() {
   const [connected, setConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
+  const roomRef = useRef<Room | null>(null);
 
   const connect = async () => {
-    if (!LIVEKIT_URL || !LIVEKIT_TOKEN) {
-      setError("Missing LIVEKIT_URL or LIVEKIT_TOKEN in env");
+    if (!LIVEKIT_URL) {
+      setError("Missing LIVEKIT_URL in env");
       return;
     }
     setConnecting(true);
     setError("");
 
-    setConnecting(false);
-    setConnected(true);
+    try {
+      const res = await fetch("/api/token");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to get token");
+
+      const room = new Room({ adaptiveStream: true });
+      roomRef.current = room;
+
+      room.on(RoomEvent.TrackSubscribed, () => {
+        setConnected(true);
+        setConnecting(false);
+      });
+
+      room.on(RoomEvent.Disconnected, () => {
+        setConnected(false);
+        setConnecting(false);
+      });
+
+      await room.connect(LIVEKIT_URL, data.token);
+      await room.localParticipant.enableCameraAndMicrophone();
+    } catch (e) {
+      setConnecting(false);
+      setError(e instanceof Error ? e.message : "Connection failed");
+    }
   };
 
   const disconnect = async () => {
+    if (roomRef.current) {
+      await roomRef.current.disconnect();
+      roomRef.current = null;
+    }
     setConnected(false);
   };
 
   useEffect(() => {
     return () => {
-      // cleanup
+      if (roomRef.current) {
+        roomRef.current.disconnect();
+      }
     };
   }, []);
 
@@ -42,12 +71,12 @@ export default function Home() {
         </p>
 
         {!connected && !connecting && (
-          <button className={styles.button} onClick={connect} disabled={!LIVEKIT_URL || !LIVEKIT_TOKEN}>
+          <button className={styles.button} onClick={connect} disabled={!LIVEKIT_URL}>
             Start Cooking
           </button>
         )}
 
-        {connecting && <p className={styles.status}>Connecting…</p>}
+        {connecting && <p className={styles.status}>Connecting… (allow microphone access)</p>}
 
         {connected && (
           <>

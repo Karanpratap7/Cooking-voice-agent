@@ -11,8 +11,9 @@ with open("recipes.json") as f:
     RECIPES = json.load(f)
 
 
-class CookingAssistant:
+class CookingAssistant(llm.FunctionContext):
     def __init__(self):
+        super().__init__()
         self.recipes = RECIPES
         self.state = "choosing"
         self.current_recipe = None
@@ -105,7 +106,12 @@ async def entrypoint(ctx: JobContext):
             api_key=openrouter_key,
             base_url="https://openrouter.ai/api/v1",
         ),
-        tts=openai.TTS(voice="alloy"),
+        tts=openai.TTS(
+            voice="alloy",
+            api_key=openrouter_key,
+            base_url="https://openrouter.ai/api/v1",
+            model="tts-1",
+        ),
         fnc_ctx=assistant,
         chat_ctx=llm.ChatContext().append(
             role="system",
