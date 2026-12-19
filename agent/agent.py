@@ -94,9 +94,9 @@ class CookingAssistant(llm.FunctionContext):
 
 async def entrypoint(ctx: JobContext):
     print(f"[ENTRYPOINT] Job received for room: {ctx.room.name}")
-    # Connect to the specific room name used by frontend
-    await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY, room=ROOM_NAME)
-    print(f"[ENTRYPOINT] Connected to room: {ROOM_NAME}")
+    # Connect to the room the job was dispatched to (no room= param)
+    await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
+    print(f"[ENTRYPOINT] Connected to room: {ctx.room.name}")
 
     assistant = CookingAssistant()
 
