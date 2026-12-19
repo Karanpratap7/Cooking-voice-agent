@@ -16,7 +16,7 @@ export default function Home() {
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
   const animationRef = useRef<HTMLDivElement>(null);
 
-  const isAgent = (kind: ParticipantKind) => kind === ParticipantKind.Agent;
+  const isAgent = (kind: ParticipantKind) => kind === ParticipantKind.AGENT;
 
   const connect = async () => {
     if (!LIVEKIT_URL) {

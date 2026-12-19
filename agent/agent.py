@@ -4,7 +4,6 @@ import sys
 from livekit.agents import AutoSubscribe, JobContext, WorkerOptions, cli, llm
 from livekit.agents.voice_assistant import VoiceAssistant
 from livekit.plugins import openai, silero, deepgram
-from livekit import rtc
 from dotenv import load_dotenv
 
 load_dotenv()
