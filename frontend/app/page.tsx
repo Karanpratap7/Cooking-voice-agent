@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Room, RoomEvent } from "livekit-client";
+import { Room, RoomEvent, Track, TrackEvent } from "livekit-client";
 import styles from "./page.module.css";
 
 const LIVEKIT_URL = process.env.NEXT_PUBLIC_LIVEKIT_URL || "";
@@ -10,7 +10,10 @@ export default function Home() {
   const [connected, setConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
+  const [agentSpeaking, setAgentSpeaking] = useState(false);
+  const [userSpeaking, setUserSpeaking] = useState(false);
   const roomRef = useRef<Room | null>(null);
+  const animationRef = useRef<HTMLDivElement>(null);
 
   const connect = async () => {
     if (!LIVEKIT_URL) {
@@ -28,14 +31,37 @@ export default function Home() {
       const room = new Room({ adaptiveStream: true });
       roomRef.current = room;
 
-      room.on(RoomEvent.TrackSubscribed, () => {
+      room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+        if (track.kind === Track.Kind.Audio && participant.kind !== "agent" as any) {
+          // Agent started speaking
+          setAgentSpeaking(true);
+          track.on(TrackEvent.Muted, () => setAgentSpeaking(false));
+          track.on(TrackEvent.Unmuted, () => setAgentSpeaking(true));
+          track.on(TrackEvent.Ended, () => setAgentSpeaking(false));
+        }
         setConnected(true);
         setConnecting(false);
+      });
+
+      room.on(RoomEvent.TrackUnsubscribed, (track) => {
+        if (track.kind === Track.Kind.Audio) {
+          setAgentSpeaking(false);
+        }
       });
 
       room.on(RoomEvent.Disconnected, () => {
         setConnected(false);
         setConnecting(false);
+        setAgentSpeaking(false);
+        setUserSpeaking(false);
+      });
+
+      // Listen for local microphone activity
+      room.on(RoomEvent.LocalTrackPublished, (publication) => {
+        if (publication.kind === Track.Kind.Audio) {
+          publication.track?.on(TrackEvent.Muted, () => setUserSpeaking(false));
+          publication.track?.on(TrackEvent.Unmuted, () => setUserSpeaking(true));
+        }
       });
 
       await room.connect(LIVEKIT_URL, data.token);
@@ -52,6 +78,8 @@ export default function Home() {
       roomRef.current = null;
     }
     setConnected(false);
+    setAgentSpeaking(false);
+    setUserSpeaking(false);
   };
 
   useEffect(() => {
@@ -70,17 +98,31 @@ export default function Home() {
           Hands-free recipe guidance. Talk, cook, eat.
         </p>
 
+        <div className={styles.orbContainer} ref={animationRef}>
+          <div className={
+            styles.orb + " " +
+            (agentSpeaking ? styles.speaking : "") + " " +
+            (userSpeaking ? styles.listening : "") +
+            (connecting ? styles.connecting : "")
+          }>
+            <div className={styles.orbCore} />
+            <div className={styles.orbRing} />
+            <div className={styles.orbRing} style={{ animationDelay: "0.2s" }} />
+            <div className={styles.orbRing} style={{ animationDelay: "0.4s" }} />
+          </div>
+          <p className={styles.orbLabel}>
+            {connecting ? "Connecting…" : agentSpeaking ? "Cooking agent speaking…" : userSpeaking ? "Listening…" : connected ? "Ready — Start talking" : "Tap to start"}
+          </p>
+        </div>
+
         {!connected && !connecting && (
           <button className={styles.button} onClick={connect} disabled={!LIVEKIT_URL}>
             Start Cooking
           </button>
         )}
 
-        {connecting && <p className={styles.status}>Connecting… (allow microphone access)</p>}
-
         {connected && (
           <>
-            <p className={styles.status + " " + styles.connected}>🟢 Connected — Start talking</p>
             <ul className={styles.recipes}>
               <li>Chicken Tikka Masala</li>
               <li>Chicken Stir-Fry</li>
