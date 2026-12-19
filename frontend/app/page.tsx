@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Room, RoomEvent, Track, TrackEvent } from "livekit-client";
+import { Room, RoomEvent, Track, TrackEvent, RemoteAudioTrack } from "livekit-client";
 import styles from "./page.module.css";
 
 const LIVEKIT_URL = process.env.NEXT_PUBLIC_LIVEKIT_URL || "";
@@ -13,6 +13,7 @@ export default function Home() {
   const [agentSpeaking, setAgentSpeaking] = useState(false);
   const [userSpeaking, setUserSpeaking] = useState(false);
   const roomRef = useRef<Room | null>(null);
+  const audioElementRef = useRef<HTMLAudioElement | null>(null);
   const animationRef = useRef<HTMLDivElement>(null);
 
   const connect = async () => {
@@ -31,6 +32,11 @@ export default function Home() {
       const room = new Room({ adaptiveStream: true });
       roomRef.current = room;
 
+      // Create audio element for agent's voice
+      const audioEl = new Audio();
+      audioEl.autoplay = true;
+      audioElementRef.current = audioEl;
+
       room.on(RoomEvent.Connected, () => {
         console.log("Room connected");
         setConnected(true);
@@ -38,9 +44,17 @@ export default function Home() {
       });
 
       room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
-        if (track.kind === Track.Kind.Audio && participant.kind !== "agent" as any) {
-          // Agent started speaking
+        if (track.kind === Track.Kind.Audio) {
+          console.log("Audio track subscribed from:", participant.identity, participant.kind);
           setAgentSpeaking(true);
+
+          // Attach agent's audio to audio element so we can hear it
+          if (participant.kind === "agent" || participant.identity.includes("agent")) {
+            const remoteTrack = track as RemoteAudioTrack;
+            remoteTrack.attach(audioEl);
+            console.log("Attached agent audio to element");
+          }
+
           track.on(TrackEvent.Muted, () => setAgentSpeaking(false));
           track.on(TrackEvent.Unmuted, () => setAgentSpeaking(true));
           track.on(TrackEvent.Ended, () => setAgentSpeaking(false));
@@ -50,6 +64,9 @@ export default function Home() {
       room.on(RoomEvent.TrackUnsubscribed, (track) => {
         if (track.kind === Track.Kind.Audio) {
           setAgentSpeaking(false);
+          if (audioElementRef.current) {
+            (track as RemoteAudioTrack).detach(audioElementRef.current);
+          }
         }
       });
 
@@ -58,6 +75,10 @@ export default function Home() {
         setConnecting(false);
         setAgentSpeaking(false);
         setUserSpeaking(false);
+        if (audioElementRef.current) {
+          audioElementRef.current.pause();
+          audioElementRef.current.src = "";
+        }
       });
 
       room.on(RoomEvent.ConnectionStateChanged, (state) => {
@@ -97,6 +118,9 @@ export default function Home() {
     return () => {
       if (roomRef.current) {
         roomRef.current.disconnect();
+      }
+      if (audioElementRef.current) {
+        audioElementRef.current.pause();
       }
     };
   }, []);
