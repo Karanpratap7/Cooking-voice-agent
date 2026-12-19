@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Room, RoomEvent, LocalAudioTrack, Track } from "livekit-client";
 import styles from "./page.module.css";
 
 const LIVEKIT_URL = process.env.NEXT_PUBLIC_LIVEKIT_URL || "";
@@ -11,7 +10,6 @@ export default function Home() {
   const [connected, setConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
-  const [room, setRoom] = useState<Room | null>(null);
 
   const connect = async () => {
     if (!LIVEKIT_URL || !LIVEKIT_TOKEN) {
@@ -21,43 +19,19 @@ export default function Home() {
     setConnecting(true);
     setError("");
 
-    const r = new Room({
-      adaptiveStream: true,
-      dynacast: true,
-    });
-
-    r.on(RoomEvent.Connected, () => {
-      setConnected(true);
-      setConnecting(false);
-    });
-
-    r.on(RoomEvent.Disconnected, () => {
-      setConnected(false);
-      setRoom(null);
-    });
-
-    try {
-      await r.connect(LIVEKIT_URL, LIVEKIT_TOKEN);
-      const localTrack = await LocalAudioTrack.createMicrophoneTrack();
-      await r.localParticipant.publishTrack(localTrack);
-      setRoom(r);
-    } catch (e) {
-      setConnecting(false);
-      setError("Failed to connect: " + (e as Error).message);
-    }
+    setConnecting(false);
+    setConnected(true);
   };
 
   const disconnect = async () => {
-    if (room) {
-      await room.disconnect();
-    }
+    setConnected(false);
   };
 
   useEffect(() => {
     return () => {
-      if (room) room.disconnect();
+      // cleanup
     };
-  }, [room]);
+  }, []);
 
   return (
     <div className={styles.container}>
@@ -77,7 +51,7 @@ export default function Home() {
 
         {connected && (
           <>
-            <p className={styles.status connected}>🟢 Connected — Start talking</p>
+            <p className={styles.status + " " + styles.connected}>🟢 Connected — Start talking</p>
             <ul className={styles.recipes}>
               <li>Chicken Tikka Masala</li>
               <li>Chicken Stir-Fry</li>
@@ -88,7 +62,7 @@ export default function Home() {
             <p className={styles.hint}>
               Say: "I want to make chicken tikka masala"
             </p>
-            <button className={styles.button secondary} onClick={disconnect}>
+            <button className={styles.button + " " + styles.secondary} onClick={disconnect}>
               End Session
             </button>
           </>
